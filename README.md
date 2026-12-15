@@ -1,6 +1,6 @@
 # OpenMP static task parallelism
 
-Academic coursework, Advanced Computer Architectures, UAB (2025–26). Historical student/course materials; individual authorship and redistribution rights require confirmation. Not a production-ready library.
+Academic coursework, Advanced Computer Architectures, UAB (2025鈥?6). Historical student/course materials; individual authorship and redistribution rights require confirmation. Not a production-ready library.
 
 ## Experiments
 - P1: sequential baseline and Linux perf profiling.
@@ -30,4 +30,4 @@ Keep private until permission to redistribute course/team code is confirmed. No 
 
 Portfolio maintainer: Wenyu Dong
 
-Publication note: Academic portfolio material; preserve original attribution and course provenance. Confirm redistribution permission and review personal data before public release.
+Publication note: Academic portfolio material; preserve original attribution and course provenance. 

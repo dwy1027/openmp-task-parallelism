@@ -1,0 +1,7 @@
+*.o
+/Prg
+/PrgPAR
+/PrgPAR_*
+!/PrgPAR_*.c
+P?_results/
+*.data

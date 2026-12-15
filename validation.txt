@@ -1,0 +1,74 @@
+$ make all
+exit=0
+gcc -O2 -Wall -fopenmp Prg.c -lm -o Prg
+gcc -O2 -Wall -fopenmp PrgPAR.c -lm -o PrgPAR
+gcc -O2 -Wall -fopenmp -Dmain=prg_seq_main -c Prg.c -o Prg_vecs.o
+gcc -O2 -Wall -fopenmp PrgPAR_sections.c Prg_vecs.o -lm -o PrgPAR_sections
+gcc -O2 -Wall -fopenmp PrgPAR_sections_nowait.c Prg_vecs.o -lm -o PrgPAR_sections_nowait
+gcc -O2 -Wall -fopenmp PrgPAR_single.c -o PrgPAR_single
+gcc -O2 -Wall -fopenmp PrgPAR_single_nowait.c -o PrgPAR_single_nowait
+gcc -O2 -Wall -fopenmp PrgPAR_master.c -o PrgPAR_master
+gcc -O2 -Wall -fopenmp PrgPAR_p4.c Prg_vecs.o -lm -o PrgPAR_p4
+Prg.c: In function ‘prg_seq_main’:
+Prg.c:68:1: warning: control reaches end of non-void function [-Wreturn-type]
+   68 | }
+      | ^
+PrgPAR_sections.c: In function ‘main’:
+PrgPAR_sections.c:30:10: warning: unused variable ‘REP’ [-Wunused-variable]
+   30 |     long REP = atol(argv[2]);
+      |          ^~~
+PrgPAR_sections_nowait.c: In function ‘main’:
+PrgPAR_sections_nowait.c:29:10: warning: unused variable ‘REP’ [-Wunused-variable]
+   29 |     long REP = atol(argv[2]);
+      |          ^~~
+
+$ make experimental
+exit=2
+gcc -O2 -Wall -fopenmp PrgPAR_p5.c Prg_vecs.o -lm -o PrgPAR_p5
+PrgPAR_p5.c: In function ‘main’:
+PrgPAR_p5.c:87:29: error: reduction variable ‘vsum’ is private in outer context
+   87 |                     #pragma omp for reduction(+:vsum) schedule(static)
+      |                             ^~~
+PrgPAR_p5.c:64:25: error: work-sharing region may not be closely nested inside of work-sharing, ‘loop’, ‘critical’, ‘ordered’, ‘master’, ‘masked’, explicit ‘task’ or ‘taskloop’ region
+   64 |                 #pragma omp for schedule(static)
+      |                         ^~~
+PrgPAR_p5.c:76:25: error: work-sharing region may not be closely nested inside of work-sharing, ‘loop’, ‘critical’, ‘ordered’, ‘master’, ‘masked’, explicit ‘task’ or ‘taskloop’ region
+   76 |                 #pragma omp single
+      |                         ^~~
+PrgPAR_p5.c:87:29: error: work-sharing region may not be closely nested inside of work-sharing, ‘loop’, ‘critical’, ‘ordered’, ‘master’, ‘masked’, explicit ‘task’ or ‘taskloop’ region
+   87 |                     #pragma omp for reduction(+:vsum) schedule(static)
+      |                             ^~~
+PrgPAR_p5.c:89:29: error: work-sharing region may not be closely nested inside of work-sharing, ‘loop’, ‘critical’, ‘ordered’, ‘master’, ‘masked’, explicit ‘task’ or ‘taskloop’ region
+   89 |                     #pragma omp single
+      |                             ^~~
+PrgPAR_p5.c:92:29: error: work-sharing region may not be closely nested inside of work-sharing, ‘loop’, ‘critical’, ‘ordered’, ‘master’, ‘masked’, explicit ‘task’ or ‘taskloop’ region
+   92 |                     #pragma omp single
+      |                             ^~~
+make: *** [Makefile:16: experimental] Error 1
+
+PrgPAR_single exit=0
+BEGIN (tid=0)
+BEFORE single (tid=0)
+SINGLE start by T0
+BEFORE single (tid=1)
+SINGLE end   by T0
+AFTER single (tid=0)
+AFTER single (tid=1)
+
+PrgPAR_single_nowait exit=0
+BEGIN (tid=1)
+BEFORE single (tid=1)
+SINGLE start by T1
+BEFORE single (tid=0)
+AFTER single (tid=0)
+SINGLE end   by T1
+AFTER single (tid=1)
+
+PrgPAR_master exit=0
+BEGIN (tid=0)
+BEFORE master (tid=1)
+BEFORE master (tid=0)
+MASTER start by T0
+AFTER master (tid=1)
+MASTER end   by T0
+AFTER master (tid=0)

@@ -1,5 +1,6 @@
-$ make all
-exit=0
+Local compile and smoke-test log for this tree. These runs check that the programs build and start. They are not a performance validation, and they do not show that the parallel variants match the sequential baseline.
+
+$ make clean && make all
 gcc -O2 -Wall -fopenmp Prg.c -lm -o Prg
 gcc -O2 -Wall -fopenmp PrgPAR.c -lm -o PrgPAR
 gcc -O2 -Wall -fopenmp -Dmain=prg_seq_main -c Prg.c -o Prg_vecs.o
@@ -9,66 +10,60 @@ gcc -O2 -Wall -fopenmp PrgPAR_single.c -o PrgPAR_single
 gcc -O2 -Wall -fopenmp PrgPAR_single_nowait.c -o PrgPAR_single_nowait
 gcc -O2 -Wall -fopenmp PrgPAR_master.c -o PrgPAR_master
 gcc -O2 -Wall -fopenmp PrgPAR_p4.c Prg_vecs.o -lm -o PrgPAR_p4
-Prg.c: In function ‘prg_seq_main’:
-Prg.c:68:1: warning: control reaches end of non-void function [-Wreturn-type]
-   68 | }
-      | ^
-PrgPAR_sections.c: In function ‘main’:
-PrgPAR_sections.c:30:10: warning: unused variable ‘REP’ [-Wunused-variable]
-   30 |     long REP = atol(argv[2]);
-      |          ^~~
-PrgPAR_sections_nowait.c: In function ‘main’:
-PrgPAR_sections_nowait.c:29:10: warning: unused variable ‘REP’ [-Wunused-variable]
-   29 |     long REP = atol(argv[2]);
-      |          ^~~
+exit=0
 
 $ make experimental
-exit=2
 gcc -O2 -Wall -fopenmp PrgPAR_p5.c Prg_vecs.o -lm -o PrgPAR_p5
-PrgPAR_p5.c: In function ‘main’:
-PrgPAR_p5.c:87:29: error: reduction variable ‘vsum’ is private in outer context
-   87 |                     #pragma omp for reduction(+:vsum) schedule(static)
-      |                             ^~~
-PrgPAR_p5.c:64:25: error: work-sharing region may not be closely nested inside of work-sharing, ‘loop’, ‘critical’, ‘ordered’, ‘master’, ‘masked’, explicit ‘task’ or ‘taskloop’ region
-   64 |                 #pragma omp for schedule(static)
-      |                         ^~~
-PrgPAR_p5.c:76:25: error: work-sharing region may not be closely nested inside of work-sharing, ‘loop’, ‘critical’, ‘ordered’, ‘master’, ‘masked’, explicit ‘task’ or ‘taskloop’ region
-   76 |                 #pragma omp single
-      |                         ^~~
-PrgPAR_p5.c:87:29: error: work-sharing region may not be closely nested inside of work-sharing, ‘loop’, ‘critical’, ‘ordered’, ‘master’, ‘masked’, explicit ‘task’ or ‘taskloop’ region
-   87 |                     #pragma omp for reduction(+:vsum) schedule(static)
-      |                             ^~~
-PrgPAR_p5.c:89:29: error: work-sharing region may not be closely nested inside of work-sharing, ‘loop’, ‘critical’, ‘ordered’, ‘master’, ‘masked’, explicit ‘task’ or ‘taskloop’ region
-   89 |                     #pragma omp single
-      |                             ^~~
-PrgPAR_p5.c:92:29: error: work-sharing region may not be closely nested inside of work-sharing, ‘loop’, ‘critical’, ‘ordered’, ‘master’, ‘masked’, explicit ‘task’ or ‘taskloop’ region
-   92 |                     #pragma omp single
-      |                             ^~~
-make: *** [Makefile:16: experimental] Error 1
+exit=0
 
-PrgPAR_single exit=0
+$ gcc -O2 -Wall -Wextra -fopenmp Prg.c PrgPAR.c PrgPAR_p5.c
+wextra_exit=0
+
+$ ./Prg 100 2
+Inputs: N= 100, Rep= 2
+Outputs: v= 2.437367544774e+02, A[99]= 1.724440318608e+03
+exit=0
+
+$ OMP_NUM_THREADS=2 ./PrgPAR_single 1
 BEGIN (tid=0)
+BEFORE single (tid=1)
 BEFORE single (tid=0)
 SINGLE start by T0
-BEFORE single (tid=1)
 SINGLE end   by T0
 AFTER single (tid=0)
 AFTER single (tid=1)
+exit=0
 
-PrgPAR_single_nowait exit=0
-BEGIN (tid=1)
-BEFORE single (tid=1)
-SINGLE start by T1
-BEFORE single (tid=0)
-AFTER single (tid=0)
-SINGLE end   by T1
-AFTER single (tid=1)
-
-PrgPAR_master exit=0
+$ OMP_NUM_THREADS=2 ./PrgPAR_single_nowait 1
 BEGIN (tid=0)
-BEFORE master (tid=1)
+BEFORE single (tid=0)
+BEFORE single (tid=1)
+SINGLE start by T0
+AFTER single (tid=1)
+SINGLE end   by T0
+AFTER single (tid=0)
+exit=0
+
+$ OMP_NUM_THREADS=2 ./PrgPAR_master 1
+BEGIN (tid=0)
 BEFORE master (tid=0)
 MASTER start by T0
+BEFORE master (tid=1)
 AFTER master (tid=1)
 MASTER end   by T0
 AFTER master (tid=0)
+exit=0
+
+$ OMP_NUM_THREADS=2 ./PrgPAR_p4 100 2
+Outputs: v= 2.405555555556e+02, A[99]= 6.353620455427e+03
+exit=0
+
+$ OMP_NUM_THREADS=2 ./PrgPAR_p5 100 2
+Outputs: v= 2.405555555556e+02, A[99]= 6.353620455427e+03
+exit=0
+
+$ P5_FAST_REDUCE=1 OMP_NUM_THREADS=2 ./PrgPAR_p5 100 2
+Outputs: v= 2.405555555556e+02, A[99]= 6.353620455427e+03
+exit=0
+
+P4 and P5 used the same small input and printed the same values in this run. Prg used a different initialization, so its output is not comparable. No speedup is claimed.

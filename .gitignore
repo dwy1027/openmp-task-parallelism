@@ -1,7 +1,27 @@
+# Build outputs
 *.o
+*.a
+*.so
+*.out
 /Prg
 /PrgPAR
-/PrgPAR_*
-!/PrgPAR_*.c
+/PrgPAR_sections
+/PrgPAR_sections_nowait
+/PrgPAR_single
+/PrgPAR_single_nowait
+/PrgPAR_master
+/PrgPAR_p4
+/PrgPAR_p5
+
+# Benchmark and demo artifacts
 P?_results/
 *.data
+perf.data
+perf.data.old
+
+# Editor and OS files
+*~
+*.swp
+.DS_Store
+.vscode/
+.idea/

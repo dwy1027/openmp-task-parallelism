@@ -27,6 +27,10 @@ int main(int argc, char** argv){
     if(argc<3){ fprintf(stderr,"usage: %s N REP\n", argv[0]); return 1; }
     long N = atol(argv[1]);
     long REP = atol(argv[2]);
+    if (N < 1 || REP < 1) {
+        fprintf(stderr, "N and REP must be positive\n");
+        return 1;
+    }
 
     double *A,*B,*C,*D, v;
     init_arrays(&A,&B,&C,&D,N,&v);

@@ -65,4 +65,5 @@ int main(int argc, char** argv)
 
   // Free memory space for arrays
   free(A); free(B); free(C); free(D);
+  return 0;
 }
